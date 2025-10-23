@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube Stream Recorder</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, button { margin: 10px; padding: 10px; }
+        #status { color: green; }
+        #error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Record YouTube Livestream</h1>
+    <form id="recordForm">
+        <label>YouTube URL (e.g., https://www.youtube.com/watch?v=VIDEO_ID):</label><br>
+        <input type="url" id="streamUrl" placeholder="Enter YouTube livestream URL" style="width: 400px;"><br>
+        <button type="button" onclick="startRecording()">Start Recording</button>
+        <button type="button" onclick="stopRecording()">Stop Recording</button>
+    </form>
+    <div id="status"></div>
+    <div id="error"></div>
+
+    <script>
+        async function startRecording() {
+            const url = document.getElementById('streamUrl').value;
+            if (!url) {
+                document.getElementById('error').innerText = 'Enter a URL first!';
+                return;
+            }
+            try {
+                const response = await fetch('/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `url=${encodeURIComponent(url)}`
+                });
+                const data = await response.json();
+                if (data.error) {
+                    document.getElementById('error').innerText = data.error;
+                    document.getElementById('status').innerText = '';
+                } else {
+                    document.getElementById('status').innerText = data.status;
+                    document.getElementById('error').innerText = '';
+                }
+            } catch (e) {
+                document.getElementById('error').innerText = 'Failed to connect to server';
+            }
+        }
+
+        async function stopRecording() {
+            try {
+                const response = await fetch('/stop', { method: 'POST' });
+                const data = await response.json();
+                if (data.error) {
+                    document.getElementById('error').innerText = data.error;
+                    document.getElementById('status').innerText = '';
+                } else {
+                    document.getElementById('status').innerText = data.status;
+                    document.getElementById('error').innerText = '';
+                }
+            } catch (e) {
+                document.getElementById('error').innerText = 'Failed to connect to server';
+            }
+        }
+    </script>
+</body>
+</html>
